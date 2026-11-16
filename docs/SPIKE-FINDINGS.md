@@ -634,7 +634,7 @@ Plan section 10, Phase 12, and section 13, item 16. No production route was call
 | # | Question | Answer | Status |
 |---|---|---|---|
 | a | Who calls the routes, from which origin? | Only the app's own pages: the panel, the dashboard (in Sitecore and standalone). Every call is built as `${NEXT_PUBLIC_APP_URL}/api/…`, so it's same-origin only when that value is the page's own origin (10.1). | **Confirmed** (code) |
-| b | Is the wildcard CORS needed anywhere? | No, as long as the calls are same-origin. Inside a framed page they are (10.2). | **Confirmed** (local test). The headers inside Sitecore itself: **Open** (10.6) |
+| b | Is the wildcard CORS needed anywhere? | No, as long as the calls are same-origin. Inside a framed page they are (10.2). | **Confirmed** (local test, and inside Sitecore on 2026-11-16: 10.6) |
 | c | Does dropping the wildcard CORS stop other websites? | **Not on its own.** A `text/plain` POST from another site reaches the route with no preflight, and the routes parse any body with `req.json()`, so Claude would run; the browser only hides the answer. The routes must refuse such requests themselves (10.2). | **Confirmed** (local test) |
 | d | Can the server verify that the caller is the app inside SitecoreAI? | No, not with built-in authorization. The app never gets a token; what the iframe gets is unsigned (10.3). | **From docs/types** |
 | e | Rate limits that hold across instances | Vercel's firewall can't do a daily ceiling and counts per region. Upstash Redis (free tier) can do both (10.4). | **From docs** |
@@ -714,9 +714,10 @@ What this shows:
 3. **Rate limits in Upstash Redis on its free tier** (a new service: the user's approval first): per IP per hour, plus a daily ceiling per route, on the Claude routes and `psi-check`. With no Redis configured (local dev), fall back to the in-memory limiter. The Vercel Firewall can't do a daily ceiling.
 4. **No verified caller identity**: there's no cheap one (10.3).
 
-### 10.6 Still open
+### 10.6 The headers inside Sitecore (Confirmed, 2026-11-16)
 
-- **The headers inside Sitecore.** The local test predicts `Sec-Fetch-Site: same-origin` and `Origin: https://is-it-agent-ready-for-sitecoreai.vercel.app` on the app's calls in the three extension points. To see it (the user, free, no extra call): in the panel's, the dashboard's or the full-screen app's iframe, DevTools > Network, click any `/api/` request the page already made, and read the request headers.
+- **Confirmed by the user on production after PR #41:** the app's `/api` requests in the panel carry `Sec-Fetch-Site: same-origin`, and the panel, the dashboard and the full-screen app work with the origin check in place. A first look showed `same-site`: that was one of Sitecore's own requests between `*.sitecorecloud.io` hosts, listed in the same Network tab. The app's address is on `vercel.app`, which is a public suffix, so the app's calls can only be `same-origin` or `cross-site`. Filter by `is-it-agent-ready` to see only the app's requests.
+- **What was predicted:** The local test predicts `Sec-Fetch-Site: same-origin` and `Origin: https://is-it-agent-ready-for-sitecoreai.vercel.app` on the app's calls in the three extension points. To see it (the user, free, no extra call): in the panel's, the dashboard's or the full-screen app's iframe, DevTools > Network, click any `/api/` request the page already made, and read the request headers.
 - **More evidence since (2026-11-05, section 11):** the full-screen iframe read the dashboard widget's `localStorage` (22 keys), which an opaque origin can't do, so the full-screen frame keeps the app's origin too. Its sandbox list as reported there (`allow-popups`, `allow-downloads`, `allow-popups-to-escape-sandbox`) can't be the whole list for the same reason.
 
 ### 10.7 Upstash on the Vercel Marketplace (2026-11-09)
