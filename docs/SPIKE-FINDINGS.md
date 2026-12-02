@@ -308,7 +308,7 @@ Confirmed with a local `next dev` run against the BrandX article *Banking Sector
 
 ## 7. Dashboard authorization (item 1, 2026-11-01; closed 2026-11-03)
 
-Plan section 13, item 1. Every `xmc.*` call from the dashboard widget failed with `[HostSDK] … Authentication required but getAccessToken method not provided`. The Page builder panel made the same calls with built-in authorization and they worked. Sitecore support ticket **CS0746928**.
+Plan section 13, item 1. Every `xmc.*` call from the dashboard widget failed with `[HostSDK] … Authentication required but getAccessToken method not provided`. The Page builder panel made the same calls with built-in authorization and they worked. Raised with Sitecore support (7.6).
 
 **Status (2026-11-03): closed.** Sitecore fixed the cause on their side and deployed it to production. The page-list query then failed on an app bug that had never run before, fixed in PR #22. The dashboard now loads pages in Sitecore (7.6). Built-in authorization stays. The custom-authorization contingency (7.4) is shelved.
 
@@ -461,17 +461,17 @@ The call shape differs: built-in takes `{ params: { path, query, body } }`, the 
 - Check to run before the Symposium (free, about 5 minutes): open `/pages-contextpanel-extension?demo=1` and `/dashboard-widget-extension?demo=1` in a normal tab. In DevTools > Network, filter by `sitecorecloud` and confirm there are no requests. Then filter by `/api/` and note which calls appear.
 - **Hardening done on this branch:** demo mode no longer initialises the ClientSDK (`useMarketplaceClient` checks `isDemoUrl()`), and the panel no longer auto-scans the fixture URL. Demo mode now makes no Sitecore calls and no paid calls on load, wherever it runs. The browser check above still applies after deploy.
 
-### 7.6 Support case CS0746928
+### 7.6 Sitecore support case
 
 | Date | Event |
 |---|---|
-| 2026-11-01 | Raised. The support AI replied: built-in authorization is documented to work in dashboard widgets, and client credentials would switch the whole app to custom authorization. It handed the case to a support engineer. |
+| 2026-11-01 | Raised. First answer: built-in authorization is documented to work in dashboard widgets, and client credentials would switch the whole app to custom authorization. Escalated to a support engineer. |
 | 2026-11-01 | Diagnostics from 7.1 prepared for the engineer: June machine-token evidence, the same `_fetch` in client 0.3.2 and 0.4.1, the Context ID present, the `host.state` comparison, and the `contextId` question. |
-| 2026-11-02 | Engineer: "We have identified the root cause of the issue and are currently completing the final validation and testing before deploying the fix to production." The production deploy is targeted for the middle of that week. They'll confirm once it's deployed. |
+| 2026-11-02 | Sitecore found the root cause and was testing a fix before deploying it to production. |
 | 2026-11-03 | Sitecore deployed the fix to production; the authorization error is gone. They also saw the next error, `Could not load pages: GraphQL errors with no usable data: The specified value type of field itemId does not match the field type`, and asked whether it needs a separate investigation. It doesn't: it's an app bug (below). |
 | 2026-11-03 | The user replied: the authorization issue is resolved, and the `itemId` error is in the app and fixed on our side. |
 
-**Sitecore's account of the cause:** "We have identified the root cause of the issue" (2026-11-02), then "The fix for the 'Authentication required but getAccessToken method not provided' error has been deployed to Production" (2026-11-03). They didn't say what the root cause was. From the evidence in 7.1, it was on the Sitecore host side: the dashboard host's HostSDK had no `getAccessToken`, with no change in the app or the SDK.
+**The cause:** Sitecore fixed it on their side and didn't say what the root cause was. From the evidence in 7.1, it was on the Sitecore host side: the dashboard host's HostSDK had no `getAccessToken`, with no change in the app or the SDK.
 
 **The `itemId` error (app bug, fixed 2026-11-03).** The page-list query looks up the site's Home item by the `homePageId` that `xmc.sites.retrieveSite` returns, or by content path when there isn't one. It declared both variables `String!`, but the authoring schema types `ItemQueryInput.itemId` as `ID` (`path` is `String`; checked with an `__type(name: "ItemQueryInput")` query from the dashboard widget's console). HotChocolate rejects a `String!` variable in an `ID` position. The by-ID lookup had existed since `48b4f9c` (2026-06-01) but never ran in production: in June `retrieveSite` returned a 401, so the dashboard always took the path lookup. With Sitecore's fix, `retrieveSite` succeeds, so the by-ID lookup ran for the first time. The fix declares `$rootItemId: ID!` in `buildSitePagesQuery` (`src/hooks/useSitePages.ts`), with a test. The Phase 9 spike box (`src/components/spike/AssistSpike.tsx`) declares its `itemId` variables `String!` too and needs the same fix in that workstream.
 
@@ -502,7 +502,7 @@ The call shape differs: built-in takes `{ params: { path, query, body } }`, the 
 
 **Question (plan Phase 7):** does `npx accept-md init` coexist with the Sitecore Content SDK middleware for redirects, personalisation and multisite?
 
-**Test bed:** the BrandX replica (hztl-page-health-checker-demo.vercel.app, the Sitecore site's hostname), repo `hztl-xcelerate-blueprint-copy`, app `headapps/nextjs-starter`: Content SDK 1.3.2, Next.js 15 Pages Router, i18n (`en`, `es-MX`, `fr-CA`, `ar-AE`), `src/middleware.ts` = `defineMiddleware(multisiteMiddleware, redirectsMiddleware, personalizeMiddleware, smallCaseMiddleware)` with a matcher that skips `/api/`, `/_next/`, `/sitecore/api/`, `/-/` and `/healthz`. accept-md **5.0.2** (CLI, `@accept-md/core` and `accept-md-runtime`, read from the published packages on 2026-11-02). Branch `feature/accept-md` on the replica.
+**Test bed:** the BrandX replica (hztl-page-health-checker-demo.vercel.app, the Sitecore site's hostname), app `headapps/nextjs-starter`: Content SDK 1.3.2, Next.js 15 Pages Router, i18n (`en`, `es-MX`, `fr-CA`, `ar-AE`), `src/middleware.ts` = `defineMiddleware(multisiteMiddleware, redirectsMiddleware, personalizeMiddleware, smallCaseMiddleware)` with a matcher that skips `/api/`, `/_next/`, `/sitecore/api/`, `/-/` and `/healthz`. accept-md **5.0.2** (CLI, `@accept-md/core` and `accept-md-runtime`, read from the published packages on 2026-11-02). Branch `feature/accept-md` on the replica.
 
 ### 8.1 What accept-md does (Confirmed, from its published code)
 
@@ -523,7 +523,7 @@ The call shape differs: built-in takes `{ params: { path, query, body } }`, the 
 
 ### 8.3 On the deployed replica (Confirmed, 2026-11-02)
 
-Deployed to the replica's production in three steps: ksorthiya/hztl-xcelerate-blueprint-copy#4 (accept-md), #5 (the build fixes in 8.2) and #6 (the path fix below). Tested through `/api/markdown-check`, plain requests and the agent-access scan.
+Deployed to the replica's production in three PRs on the replica's repo: accept-md, the build fixes in 8.2, and the path fix below. Tested through `/api/markdown-check`, plain requests and the agent-access scan.
 
 **After #4 and #5** (13 requests and one scan):
 - Every Markdown request reached the handler and got **`404 {"error":"Not found"}`** (`application/json`, no `Vary`); browsers still got the HTML. Cause: the generated Pages Router handler reads the page path from `x-accept-md-path`, then the matched-path headers, then the rewrite's `?path=`. On Vercel, `x-matched-path` is the route that matched, `/api/accept-md`, so the path starts with `/api/`, and its "Exclude /api and /_next paths" branch answers 404 (the only place that body comes from).
@@ -617,7 +617,7 @@ Approved by the user, run by the user from the spike box (panel and dashboard), 
 | 3 | Dashboard | `xmc.pages.updateFields` (page ID lower case, no braces) | Banking article, `MetaDescription` + " (spike test)" | Written in 620 ms, then **reverted** to the exact old value (756 ms). `version: 1` before and after, `workflow: null`. |
 
 - **Confirmed (a1, a4):** both calls write the item's current version in place. No new version, no workflow change (these items have no workflow), nothing published. `updateItem` answers with the item (`version`, the new field value); `updateFields` answers `{ data: { pageId, name, displayName, path } }` with no field values, so the app reads the field back to confirm.
-- **Confirmed: the dashboard host can write.** After Sitecore's fix (CS0746928) a confirmed `updateFields` from the dashboard widget works, with the page ID in `normalizeItemId` form (lower case, no braces).
+- **Confirmed: the dashboard host can write.** After Sitecore's fix (7.6) a confirmed `updateFields` from the dashboard widget works, with the page ID in `normalizeItemId` form (lower case, no braces).
 - **Confirmed (a2, storage):** `updateFields` stores an `alt` attribute on a page's image field.
 - **Confirmed (a2, rendering):** after write 2, the hero `<img>` in the Page Builder canvas reads `alt="spike test"` (the user inspected it after reloading). So an `alt` on the image field overrides the media item's Alt in the rendered page, and Phase 9 writes alt text there.
 - **Cleaned up:** the Banking article's `image` field kept `alt="spike test"` for a while (unpublished), by the user's choice, as a test case for the alt card. It was replaced during Phase 9 acceptance (2026-11-03), so the spike value is no longer in Sitecore. The FAQ answer (write 1) was reverted by hand in Page Builder.
@@ -743,7 +743,7 @@ The spike ran on production from a temporary page at `/fullscreen-extension`, op
 | 6 | The tenant name for Open in Page Builder | Only in the `userInfo` claim `https://auth.sitecorecloud.io/claims/tenant_name` (`tenantNameFromHostState` reads it). `application.context` and `xmCloudTenantInfo` have no name, as in the dashboard (section 13, item 8). | **Confirmed** |
 | 7 | Open in Page Builder | **`navigateToExternalUrl` isn't implemented by this host:** `CoreError: [client SDK] navigateTo.externalUrl method is not implemented.` (11–20 ms, twice). The URL built from the tenant name, organization, item and site was complete. The sandbox allows popups that escape it, so `window.open(url, "_blank")` should open Page Builder in a new tab, which the dashboard's Open in Page Builder already falls back to. | **Confirmed** (the error); **Open** (the `window.open` fallback, checked in the build's acceptance) |
 | 8 | The language, and does the host pass a theme? | No language: `host.state` has no `language`, and `pages.context` has no site. Each site's languages come from `listSites` (all 7 have `en`). No theme: no theme-like key in `host.state`, the iframe URL's only query parameters are `organizationId` and `marketplaceAppTenantId`, and `prefers-color-scheme` is light. The frame was 1482 × 718 px. | **Confirmed** |
-| 9 | Does the full-screen iframe see the widget's localStorage? | Yes. The top-level origin is `https://app.sitecorecloud.io` (`ancestorOrigins`), and the frame read 22 `aiDiscovery:*` keys written by the widget: the page cache `aiDiscovery:scores:v6:<BrandKS site ID>`, the agent-access scan, the history, What changed snapshots, the citation probes and runs, and the AI results. **The widget's `site.context` site ID equals the `listSites` ID** (BrandKS, `4b1eb4e1-…`), so the full-screen app can use the same per-site keys. | **Confirmed** |
+| 9 | Does the full-screen iframe see the widget's localStorage? | Yes. The top-level origin is `https://app.sitecorecloud.io` (`ancestorOrigins`), and the frame read 22 `aiDiscovery:*` keys written by the widget: the page cache `aiDiscovery:scores:v6:<BrandKS site ID>`, the agent-access scan, the history, What changed snapshots, the citation probes and runs, and the AI results. **The widget's `site.context` site ID equals the `listSites` ID** (BrandKS), so the full-screen app can use the same per-site keys. | **Confirmed** |
 
 **Notes for the build:**
 

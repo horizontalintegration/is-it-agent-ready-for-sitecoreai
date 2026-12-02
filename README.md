@@ -12,7 +12,7 @@ The v2 roadmap is in [docs/IS-IT-AGENT-READY-PLAN.md](docs/IS-IT-AGENT-READY-PLA
 
 | Extension point | Route | What it does |
 |---|---|---|
-| **Pages context panel** | `src/app/pages-contextpanel-extension/page.tsx` | "Is this page agent-ready?" Scores the page open in Page Builder in four categories (Reach, Read, Understand, Trust), runs the AI uniqueness check on the page's main text, and its **AI Assist** tab suggests fixes in your brand voice: meta and Open Graph values, quotable FAQ answers, image alt text, the author byline, structured data, question headings and a summary paragraph. **Apply** writes a fix to its Sitecore field after a confirm that shows before → after (current version, never published); fixes without a field are copy-only. |
+| **Pages context panel** | `src/app/pages-contextpanel-extension/page.tsx` | "Is this page agent-ready?" Scores the page open in Page Builder in four categories (Reach, Read, Understand, Trust), runs the AI uniqueness check on the page's main text, and checks whether the site serves the page as Markdown to agents. Its **Agent View** tab compares **Before** (the full HTML an agent downloads today, with a breakdown of where the tokens go: your content, scripts, styles, markup, menus and structured data) with **After** (the same page as Markdown, served or previewed, and the tokens it saves). Its **AI Assist** tab suggests fixes in your brand voice: meta and Open Graph values, quotable FAQ answers, image alt text, the author byline, structured data, question headings and a summary paragraph. **Apply** writes a fix to its Sitecore field after a confirm that shows before → after (current version, never published); fixes without a field are copy-only. |
 | **Dashboard widget** | `src/app/dashboard-widget-extension/page.tsx` | "Is this site agent-ready?" Scans every page of the site with the same checks: site score, category cards, site checks (robots.txt, home page Organization schema), Fix first (with **Generate for all** for missing meta descriptions, reviewed and approved page by page before it writes), "What changed since last scan", the Agent access checklist and bot grid, AI citations (a readiness estimate per engine and on-demand citation probes), the llms.txt generator and the robots.txt helper. |
 | **Full screen** | `src/app/fullscreen-extension/page.tsx` | The dashboard at full size, opened from the **Apps** menu in SitecoreAI's header. The same header and five tabs, using the width (from 1280 px the Overview puts What changed beside the hero). The Apps menu sits outside any site, so a **site picker** lists the organisation's sites (`xmc.sites.listSites`) and remembers the pick per organisation; it opens on the remembered site, else the site on `NEXT_PUBLIC_DEFAULT_SITE_DOMAIN`, else the first site with a public host name. It shares the widget's browser cache and history. |
 
@@ -75,7 +75,6 @@ Put these in `.env.local` for development and in your host's settings for deploy
 | `NEXT_PUBLIC_FIELD_TITLE`, `NEXT_PUBLIC_FIELD_META_DESCRIPTION`, `NEXT_PUBLIC_FIELD_OG_TITLE`, `NEXT_PUBLIC_FIELD_OG_DESCRIPTION` | No | Sitecore field names for the meta fields, if your templates don't use `pageTitle`, `MetaDescription`, `OpenGraphTitle`, `OpenGraphDescription`. |
 | `NEXT_PUBLIC_FIELD_AUTHOR`, `NEXT_PUBLIC_FIELD_JSON_LD`, `NEXT_PUBLIC_FIELD_FAQ_QUESTION`, `NEXT_PUBLIC_FIELD_FAQ_ANSWER` | No | Fields AI Assist writes: the author byline (default `authorName`), a JSON-LD field (none by default, so structured data is copy-only), and the FAQ datasource's question and answer (`heading`, `content`). |
 | `NEXT_PUBLIC_ORG_NAME`, `NEXT_PUBLIC_ORG_URL`, `NEXT_PUBLIC_ORG_LOGO`, `NEXT_PUBLIC_ORG_DESCRIPTION`, `NEXT_PUBLIC_ORG_SAME_AS` | No | Organization details for the Organization JSON-LD snippet. `SAME_AS` is a comma-separated list of profile URLs. Without them, the name and URL come from the site in Sitecore, and the rest are placeholders. When `NEXT_PUBLIC_ORG_NAME` is set, the organisation-schema site check also treats it as the expected name and warns if the home page's schema names someone else. |
-| `NEXT_PUBLIC_SPIKE_DEBUG` | No | `1` shows the temporary `getPageHTML` spike box in the panel (same as `?spike=1`). |
 
 ### Claude API
 
@@ -111,6 +110,7 @@ Demo mode never turns on by itself, and it makes no Sitecore, paid or write call
 | `npm run build` / `npm start` | Production build and server |
 | `npm run lint` | ESLint |
 | `npm test` | Vitest unit tests (no network, no paid APIs) |
+| `npm run spike:citation-probe -- --domain <site domain> --question "<question>"` | One citation probe from the command line (the Phase 0 spike). **Paid:** it calls Claude with web search, so it needs `ANTHROPIC_API_KEY`. |
 | `node docs/build-docs.js` | Rebuild the HTML versions of the `docs/*-EXPLAINED.md` and `docs/*-TECHNICAL.md` guides |
 
 ## Docs
@@ -118,6 +118,12 @@ Demo mode never turns on by itself, and it makes no Sitecore, paid or write call
 - [Page checks, explained](docs/PAGE-CHECKS-EXPLAINED.md) and [technical](docs/PAGE-CHECKS-TECHNICAL.md): the context panel.
 - [Page matrix, explained](docs/PAGE-MATRIX-EXPLAINED.md) and [technical](docs/PAGE-MATRIX-TECHNICAL.md): the dashboard.
 - [docs/history/claude-code-guide.md](docs/history/claude-code-guide.md): the original v1 build guide, kept for reference. The project started from [Sitecore/marketplace-starter](https://github.com/Sitecore/marketplace-starter).
+
+## Security
+
+Please report a vulnerability privately: on GitHub, open the repository's **Security** tab and choose **Report a vulnerability**. Don't open a public issue for it.
+
+Never commit keys or tokens. Keep them in `.env.local` (git-ignored) or your host's environment settings; `.env.example` lists the names with empty values.
 
 ## License
 

@@ -1,8 +1,8 @@
 // SitecoreAI calls (`xmc.*`) go through the Sitecore host, which adds the
 // authorization (built-in authorization). Since October 2026 the dashboard
 // host refuses them with "[HostSDK] … Authentication required but
-// getAccessToken method not provided" (plan section 13, item 1; Sitecore case
-// CS0746928). The app can't supply that token, so the dashboard recognises the
+// getAccessToken method not provided" (plan section 13, item 1; raised with
+// Sitecore support, SPIKE-FINDINGS 7.6). The app can't supply that token, so the dashboard recognises the
 // refusal and says so, instead of falling back to the content-tree walk and
 // reporting a misleading "Home item not found".
 

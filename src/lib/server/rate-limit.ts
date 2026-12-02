@@ -27,7 +27,7 @@ export type LimitScope = "ip" | "daily" | "site";
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 
-/** Sized for a $25 monthly Anthropic limit: at most about $3 a day if every ceiling is reached. */
+/** Sized to cost at most about $3 a day of Claude if every ceiling is reached. */
 export const DEFAULT_LIMITS: Record<LimitedRoute, { ipHour: number; day: number }> = {
   "ai-check": { ipHour: 100, day: 150 },
   "generate-meta": { ipHour: 20, day: 40 },
