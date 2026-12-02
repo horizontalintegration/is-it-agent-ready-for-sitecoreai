@@ -3,8 +3,8 @@ import { altStatus, imageFieldsOf, isSharedDatasource, matchImages, srcMatchesMe
 
 const PAGE = "/sitecore/content/HztlFoundation/BrandKS/Home/Resources and Insights/Market News and Updates/Banking Sector Earnings Point to Resilience";
 // The Banking article's draft (src/lib/html/fixtures/brandx-article-draft.html).
-const HERO = "https://xmc-horizontald67e6-hztlxcelerab5d7-prod114f.sitecorecloud.io/-/media/Project/HztlFoundation/BrandKS/Articles/campaign-creators-pypeCEaJeZY-unsplash.jpg";
-const INLINE = "https://xmc-horizontald67e6-hztlxcelerab5d7-prod114f.sitecorecloud.io/-/media/37709AE5A88D4198BB56851C51207B05.ashx";
+const HERO = "https://xmc-example-tenant-env.sitecorecloud.io/-/media/Project/HztlFoundation/BrandKS/Articles/campaign-creators-pypeCEaJeZY-unsplash.jpg";
+const INLINE = "https://xmc-example-tenant-env.sitecorecloud.io/-/media/37709AE5A88D4198BB56851C51207B05.ashx";
 
 describe("image fields", () => {
   it("finds image fields among an item's values", () => {

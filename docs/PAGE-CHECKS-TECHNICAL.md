@@ -324,7 +324,7 @@ Only the app's own pages: the panel, the dashboard widget and the full-screen ap
 | `citation-probe` | 20 | 30 | `RATE_LIMIT_CITATION_PROBE_…`, plus 40 probes per site per hour |
 | `psi-check` | 20 | 200 | `RATE_LIMIT_PSI_CHECK_…` |
 
-- Sized for a $25 monthly Anthropic limit: at most about $3 a day if every daily ceiling is reached. Each value is a whole number; 0 refuses every call.
+- Sized to cost at most about $3 a day of Claude if every daily ceiling is reached. Each value is a whole number; 0 refuses every call.
 - **Only calls that reach Claude (or PageSpeed) count.** `ai-check` takes a limit only when one of its two checks misses the server cache; `assist` (`isAssistCached`) and `generate-meta` likewise; `citation-probe` counts every question set and every uncached probe. The limit is taken before the Claude call, never after.
 - **Order:** the caller's hourly limit first (key `<route>:ip:<ip>`, the IP from `x-real-ip` or `x-forwarded-for`, both set by Vercel), then the route's daily ceiling (`<route>:day`). A caller over their own limit doesn't use up the daily ceiling.
 - **Windows:** fixed, aligned to the clock, as Upstash counts them. The hourly limit resets on the hour, the daily ceiling at 00:00 UTC.

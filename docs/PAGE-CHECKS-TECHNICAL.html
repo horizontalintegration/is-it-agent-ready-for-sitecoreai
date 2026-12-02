@@ -652,7 +652,7 @@
 </tr>
 </tbody></table>
 <ul>
-<li>Sized for a $25 monthly Anthropic limit: at most about $3 a day if every daily ceiling is reached. Each value is a whole number; 0 refuses every call.</li>
+<li>Sized to cost at most about $3 a day of Claude if every daily ceiling is reached. Each value is a whole number; 0 refuses every call.</li>
 <li><strong>Only calls that reach Claude (or PageSpeed) count.</strong> <code>ai-check</code> takes a limit only when one of its two checks misses the server cache; <code>assist</code> (<code>isAssistCached</code>) and <code>generate-meta</code> likewise; <code>citation-probe</code> counts every question set and every uncached probe. The limit is taken before the Claude call, never after.</li>
 <li><strong>Order:</strong> the caller's hourly limit first (key <code>&lt;route&gt;:ip:&lt;ip&gt;</code>, the IP from <code>x-real-ip</code> or <code>x-forwarded-for</code>, both set by Vercel), then the route's daily ceiling (<code>&lt;route&gt;:day</code>). A caller over their own limit doesn't use up the daily ceiling.</li>
 <li><strong>Windows:</strong> fixed, aligned to the clock, as Upstash counts them. The hourly limit resets on the hour, the daily ceiling at 00:00 UTC.</li>
